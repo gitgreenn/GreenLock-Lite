@@ -1,0 +1,56 @@
+name: Build Cross-Platform Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform_name: windows-x64
+            add_data: "assets;assets"
+            icon_flag: "--icon=assets/app.ico"
+            ext: ".exe"
+          - os: macos-latest
+            platform_name: macos-universal
+            add_data: "assets:assets"
+            icon_flag: "--icon=assets/app.png"
+            ext: ""
+          - os: ubuntu-latest
+            platform_name: linux-x64
+            add_data: "assets:assets"
+            icon_flag: ""
+            ext: ""
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Linux Tkinter
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+
+      - name: Install Dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build Binary
+        run: |
+          pyinstaller --noconsole --onefile ${{ matrix.icon_flag }} --add-data "${{ matrix.add_data }}" --name GreenLockLite-${{ matrix.platform_name }} main.py
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GreenLockLite-${{ matrix.platform_name }}
+          path: dist/

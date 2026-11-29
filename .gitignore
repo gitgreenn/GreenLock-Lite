@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# PyInstaller / Build Artifacts
+build/
+dist/
+payload_build/
+*.spec
+*.exe
+*.app
+*.dmg
+
+# Encrypted Test / Temp Artifacts
+*.glk
+*.tmp
+.glk_locked
+.glk_icon.ico
+.glk_icon.png
+desktop.ini
+.directory
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
